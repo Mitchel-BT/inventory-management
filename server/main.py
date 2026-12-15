@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
@@ -80,6 +81,7 @@ class Order(BaseModel):
     actual_delivery: Optional[str] = None
     warehouse: Optional[str] = None
     category: Optional[str] = None
+    is_restocking: Optional[bool] = False
 
 class DemandForecast(BaseModel):
     id: str
@@ -111,6 +113,16 @@ class PurchaseOrder(BaseModel):
     status: str
     created_date: str
     notes: Optional[str] = None
+
+class RestockingOrderItem(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_cost: float
+
+class CreateRestockingOrderRequest(BaseModel):
+    items: List[RestockingOrderItem]
+    total_budget: float
 
 class CreatePurchaseOrderRequest(BaseModel):
     backlog_item_id: str
@@ -303,6 +315,55 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+@app.post("/api/restocking-orders", status_code=201)
+def create_restocking_order(request: CreateRestockingOrderRequest):
+    """Create a restocking order from recommended items"""
+    # Generate next order ID and number from existing orders
+    max_id = max(int(o["id"]) for o in orders) if orders else 0
+    new_id = str(max_id + 1)
+
+    # Extract numeric part from order numbers like "ORD-2025-042"
+    order_nums = []
+    for o in orders:
+        parts = o["order_number"].split("-")
+        if len(parts) == 3 and parts[2].isdigit():
+            order_nums.append(int(parts[2]))
+    max_num = max(order_nums) if order_nums else 0
+    new_order_number = f"ORD-2025-{max_num + 1:03d}"
+
+    now = datetime.now()
+    expected_delivery = now + timedelta(days=14)
+
+    # Build order items list
+    order_items = []
+    total_value = 0.0
+    for item in request.items:
+        line_cost = item.quantity * item.unit_cost
+        total_value += line_cost
+        order_items.append({
+            "name": item.name,
+            "sku": item.sku,
+            "quantity": item.quantity,
+            "unit_price": item.unit_cost
+        })
+
+    new_order = {
+        "id": new_id,
+        "order_number": new_order_number,
+        "customer": "Restocking Order",
+        "items": order_items,
+        "status": "Processing",
+        "order_date": now.strftime("%Y-%m-%dT%H:%M:%S"),
+        "expected_delivery": expected_delivery.strftime("%Y-%m-%dT%H:%M:%S"),
+        "total_value": round(total_value, 2),
+        "warehouse": None,
+        "category": None,
+        "is_restocking": True
+    }
+
+    orders.append(new_order)
+    return new_order
 
 if __name__ == "__main__":
     import uvicorn
