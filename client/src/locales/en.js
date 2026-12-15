@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -186,6 +187,37 @@ export default {
       trend: 'Trend',
       period: 'Period'
     }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Set a budget and get prioritized restock recommendations based on demand forecasts',
+    budgetControl: 'Budget Control',
+    budgetLabel: 'Restocking Budget',
+    restockingPlan: 'Restocking Plan',
+    itemsToRestock: 'Items to Restock',
+    budgetRemaining: 'Budget Remaining',
+    totalCost: 'Total Cost',
+    placeOrder: 'Place Restocking Order',
+    submitting: 'Submitting...',
+    orderSuccess: 'Restocking order {orderNumber} placed successfully!',
+    noRecommendations: 'No items to restock within the current budget',
+    partial: 'Partial',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      trend: 'Trend',
+      demandGap: 'Demand Gap',
+      qtyToOrder: 'Qty to Order',
+      unitCost: 'Unit Cost',
+      lineCost: 'Line Cost'
+    }
+  },
+
+  // Orders - Restocking section
+  orders_restocking: {
+    submittedOrders: 'Submitted Restocking Orders'
   },
 
   // Filters
